@@ -1,0 +1,564 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap');
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #0e0c0a;
+  --surface: #161310;
+  --surface-2: #1e1a16;
+  --border: #2a2520;
+  --text: #e8e0d4;
+  --text-muted: #8a7e70;
+  --text-dim: #5a5248;
+  --coffee: #c4956a;
+  --coffee-light: #3d2a1a;
+  --coffee-glow: rgba(196, 149, 106, 0.15);
+  --matcha: #7fb86e;
+  --matcha-light: #1a2e16;
+  --matcha-glow: rgba(127, 184, 110, 0.15);
+  --error-bg: #1e0e0e;
+  --error-border: #3c1a1a;
+  --error-text: #d47a7a;
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Space Grotesk', -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.app {
+  min-height: 100vh;
+  position: relative;
+}
+
+/* ── Film grain overlay ─────────────────────────── */
+.grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ── Header ─────────────────────────────────────── */
+.header {
+  position: relative;
+  z-index: 1;
+  padding: 40px 32px 32px;
+  border-bottom: 1px solid var(--border);
+}
+
+.header-inner {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.logo {
+  display: flex;
+  align-items: baseline;
+  gap: 0;
+  font-family: 'DM Serif Display', serif;
+  font-size: 36px;
+  letter-spacing: -1px;
+}
+
+.logo-mark {
+  color: var(--text);
+}
+
+.logo-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--matcha);
+  margin: 0 6px;
+  vertical-align: middle;
+}
+
+.logo-sub {
+  color: var(--text-muted);
+  font-size: 0.7em;
+  letter-spacing: 4px;
+}
+
+.header-tagline {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--text-dim);
+  letter-spacing: 0.5px;
+}
+
+/* ── Main ───────────────────────────────────────── */
+.main {
+  position: relative;
+  z-index: 1;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 32px 24px 80px;
+}
+
+/* ── Prompt area ────────────────────────────────── */
+.prompt-area {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 6px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.prompt-area.focused {
+  border-color: var(--coffee);
+  box-shadow: 0 0 0 3px var(--coffee-glow);
+}
+
+.prompt-input {
+  flex: 1;
+  padding: 14px 16px;
+  font-size: 16px;
+  font-family: inherit;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  outline: none;
+}
+
+.prompt-input::placeholder {
+  color: var(--text-dim);
+  font-style: italic;
+}
+
+.prompt-input:disabled {
+  opacity: 0.5;
+}
+
+.prompt-btn {
+  padding: 12px 24px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--coffee);
+  color: var(--bg);
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.prompt-btn:hover:not(:disabled) {
+  background: #d4a57a;
+  transform: translateY(-1px);
+}
+
+.prompt-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.char-count {
+  position: absolute;
+  right: 14px;
+  bottom: -20px;
+  font-size: 11px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Error banner ───────────────────────────────── */
+.error-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  background: var(--error-bg);
+  border: 1px solid var(--error-border);
+  border-radius: var(--radius);
+  margin-top: 20px;
+  animation: fadeUp 0.25s ease;
+}
+
+.error-text {
+  font-size: 14px;
+  color: var(--error-text);
+  line-height: 1.5;
+}
+
+.error-dismiss {
+  background: none;
+  border: none;
+  color: var(--error-text);
+  font-size: 20px;
+  cursor: pointer;
+  padding: 0 4px;
+  line-height: 1;
+  opacity: 0.6;
+  transition: opacity 0.15s;
+}
+
+.error-dismiss:hover { opacity: 1; }
+
+/* ── Loading state ──────────────────────────────── */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 60px 0;
+  animation: fadeUp 0.3s ease;
+}
+
+.loader {
+  position: relative;
+  width: 40px;
+  height: 48px;
+}
+
+.loader-cup {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 32px;
+  height: 28px;
+  border: 2.5px solid var(--coffee);
+  border-radius: 0 0 8px 8px;
+  border-top: none;
+}
+
+.loader-cup::after {
+  content: '';
+  position: absolute;
+  right: -10px;
+  top: 4px;
+  width: 8px;
+  height: 12px;
+  border: 2.5px solid var(--coffee);
+  border-left: none;
+  border-radius: 0 6px 6px 0;
+}
+
+.loader-drop {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 6px;
+  background: var(--coffee);
+  border-radius: 50%;
+  animation: drip 1.2s ease-in-out infinite;
+}
+
+@keyframes drip {
+  0%, 100% { top: 0; opacity: 0; }
+  20% { opacity: 1; }
+  60% { top: 24px; opacity: 1; }
+  80% { top: 28px; opacity: 0; }
+}
+
+.loading-text {
+  font-size: 14px;
+  color: var(--text-muted);
+  font-style: italic;
+  letter-spacing: 0.3px;
+}
+
+/* ── Drink grid ─────────────────────────────────── */
+.drink-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.drink-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  animation: fadeUp 0.35s ease both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Drink header ───────────────────────────────── */
+.drink-header {
+  padding: 24px 28px;
+  border-bottom: 1px solid var(--border);
+}
+
+.drink-header.coffee {
+  background: linear-gradient(135deg, var(--coffee-light) 0%, transparent 60%);
+}
+
+.drink-header.matcha {
+  background: linear-gradient(135deg, var(--matcha-light) 0%, transparent 60%);
+}
+
+.drink-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.base-badge {
+  padding: 3px 10px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  border-radius: 20px;
+}
+
+.base-badge.coffee {
+  background: var(--coffee-glow);
+  color: var(--coffee);
+  border: 1px solid rgba(196, 149, 106, 0.25);
+}
+
+.base-badge.matcha {
+  background: var(--matcha-glow);
+  color: var(--matcha);
+  border: 1px solid rgba(127, 184, 110, 0.25);
+}
+
+.served-badge {
+  font-size: 12px;
+  color: var(--text-dim);
+  letter-spacing: 0.3px;
+}
+
+.drink-name {
+  font-family: 'DM Serif Display', serif;
+  font-size: 24px;
+  color: var(--text);
+  margin-bottom: 6px;
+  letter-spacing: -0.3px;
+}
+
+.drink-desc {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+/* ── Drink body ─────────────────────────────────── */
+.drink-body {
+  padding: 24px 28px;
+}
+
+.flavour-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+.flavour-tag {
+  padding: 4px 12px;
+  font-size: 12px;
+  border-radius: 20px;
+  letter-spacing: 0.3px;
+}
+
+.flavour-tag.coffee {
+  background: var(--coffee-glow);
+  color: var(--coffee);
+  border: 1px solid rgba(196, 149, 106, 0.15);
+}
+
+.flavour-tag.matcha {
+  background: var(--matcha-glow);
+  color: var(--matcha);
+  border: 1px solid rgba(127, 184, 110, 0.15);
+}
+
+/* ── Ingredients ────────────────────────────────── */
+.ingredients-section {
+  margin-bottom: 16px;
+}
+
+.ingredients-section h3 {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+}
+
+.ingredient-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ingredient-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 14px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.ingredient-list li:last-child {
+  border-bottom: none;
+}
+
+.ing-amount {
+  color: var(--text-muted);
+  font-weight: 500;
+  min-width: 60px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ing-item {
+  color: var(--text);
+}
+
+/* ── Steps toggle ───────────────────────────────── */
+.steps-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 8px 0;
+  transition: color 0.15s;
+}
+
+.steps-toggle:hover {
+  color: var(--text);
+}
+
+.chevron {
+  display: inline-block;
+  transition: transform 0.2s;
+}
+
+.chevron.open {
+  transform: rotate(180deg);
+}
+
+/* ── Steps ──────────────────────────────────────── */
+.steps-section {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  animation: fadeUp 0.25s ease;
+}
+
+.step-list {
+  list-style: none;
+  counter-reset: step;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.step-list li {
+  counter-increment: step;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+  padding-left: 32px;
+  position: relative;
+}
+
+.step-list li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 22px;
+  height: 22px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── Empty state ────────────────────────────────── */
+.empty-state {
+  text-align: center;
+  padding: 80px 20px;
+  animation: fadeUp 0.4s ease;
+}
+
+.empty-icon {
+  font-size: 48px;
+  margin-bottom: 20px;
+  opacity: 0.6;
+}
+
+.empty-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.empty-sub {
+  font-size: 14px;
+  color: var(--text-dim);
+  max-width: 360px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* ── Footer ─────────────────────────────────────── */
+.footer {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.footer p {
+  font-size: 12px;
+  color: var(--text-dim);
+  letter-spacing: 0.3px;
+}
+
+/* ── Responsive ─────────────────────────────────── */
+@media (max-width: 640px) {
+  .header { padding: 28px 20px 24px; }
+  .main { padding: 24px 16px 60px; }
+  .logo { font-size: 28px; }
+  .drink-header, .drink-body { padding: 20px; }
+  .drink-name { font-size: 20px; }
+  .prompt-btn { padding: 12px 16px; font-size: 13px; }
+  .char-count { display: none; }
+}
